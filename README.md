@@ -1,6 +1,6 @@
 # agent-skills
 
-Skills for Claude that help it write, review, and refactor code well, write GitHub issues engineers can act on, keep technical documentation in Simplified Technical English, and break big efforts into steps you can track for weeks.
+Skills for Claude that help it write, review, and refactor code well, write GitHub issues engineers can act on, keep technical documentation in Simplified Technical English, break big efforts into steps you can track for weeks, and walk you through manual checks one step at a time.
 
 ## Quick start (Claude Code)
 
@@ -10,7 +10,7 @@ Skills for Claude that help it write, review, and refactor code well, write GitH
 git clone https://github.com/peterelmwood/agent-skills.git
 mkdir -p ~/.claude/skills
 cd agent-skills
-cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first ~/.claude/skills/
+cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first guided-validation ~/.claude/skills/
 ```
 
 **Windows (PowerShell)**
@@ -19,10 +19,10 @@ cp -r design-patterns react-anti-patterns bug-report-issue-author feature-reques
 git clone https://github.com/peterelmwood/agent-skills.git
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 cd agent-skills
-Copy-Item -Recurse -Force design-patterns, react-anti-patterns, bug-report-issue-author, feature-request-issue-author, peter-pr-review, step-breakdown, deepen-prompt, asd-ste100, explain-scope-first "$HOME\.claude\skills\"
+Copy-Item -Recurse -Force design-patterns, react-anti-patterns, bug-report-issue-author, feature-request-issue-author, peter-pr-review, step-breakdown, deepen-prompt, asd-ste100, explain-scope-first, guided-validation "$HOME\.claude\skills\"
 ```
 
-Then start a new Claude Code session. All nine skills are now installed. You don't have to call them: Claude uses one when your request matches it.
+Then start a new Claude Code session. All ten skills are now installed. You don't have to call them: Claude uses one when your request matches it.
 
 To install only some of them, copy just those folders (for example `cp -r design-patterns ~/.claude/skills/`).
 
@@ -48,6 +48,7 @@ The `.skill` files are zip archives of the folders, packaged for upload.
 | [`deepen-prompt`](deepen-prompt/SKILL.md) | Making a task or prompt deeper, not bigger: how a top professional would frame it, what raw material and named methods they'd use, and what independent check would show the answer is right. |
 | [`asd-ste100`](asd-ste100/SKILL.md) | Drafting, rewriting, or reviewing technical documentation in ASD-STE100 Simplified Technical English, or writing a reusable prompt that applies it, without claiming compliance that hasn't been verified. |
 | [`explain-scope-first`](explain-scope-first/SKILL.md) | Having Claude read back what it thinks you're asking for, and list what it won't touch, before it changes anything. |
+| [`guided-validation`](guided-validation/SKILL.md) | Being walked through the test or validation steps only a person can do, one at a time, with exact commands, full file paths and how to open them, and multiple-choice answers. |
 
 ### design-patterns
 
@@ -296,6 +297,31 @@ explain-scope-first/
 └── SKILL.md                              scope statement (understand / change / not touch), proceeding within scope, completion report
 ```
 
+### guided-validation
+
+This skill is for the checks only a person can do: looking at how a page renders, judging whether wording reads well, starting a fresh session, signing in with your own account. Without it, those checks tend to arrive as a list of one-liners such as "T017: verify FR-007 manually", and you have to work out what each one means and where the files are before you can start. With it, Claude acts as the test conductor and walks you through them:
+
+- **It separates your steps from its own.** Claude reads the source (usually a spec file such as `tasks.md`, `plan.md`, `spec.md` or `quickstart.md`; also a PR test plan, a checklist, or pasted text) and sorts the steps into those that need a person and those it can run. It does the setup your steps depend on, such as building or starting a server, and shows you the split so you can correct it.
+- **One step per turn.** After a short overview, you get exactly one step, and the next one only after you answer.
+- **Every step is complete.** A plain-language title, what is being checked and why (the requirement's actual words, with the number only as a trace tag), what must be true before you start, the exact actions and commands, and what you should see.
+- **Files and pages open without searching.** Each file is a full path that Claude has confirmed exists, with a way to open it, for example "To open the file in VS Code, type `! code "C:\Temp\testfile.txt"` in this dialog." Each web page is a complete URL with the sign-in or state it needs.
+- **Multiple-choice answers.** When the outcomes can be listed, Claude asks what you saw and offers concrete options taken from the step, plus "something else" and "couldn't do it / skip". It asks for free text only when the answer can't be listed.
+- **Failures are recorded, not debugged mid-run.** Claude asks one follow-up about what you saw, records it, and asks whether to carry on. Later steps that depend on a failed one are marked blocked.
+
+**When it runs:** when you ask to be walked, guided or taken through manual checks, a smoke test, acceptance or verification steps, or the manual tasks left in a spec, and when Claude has finished some work and is about to hand you things to verify yourself. It doesn't run for automated tests, writing a test plan, validating data or a schema, or breaking a project into steps (that's `step-breakdown`). To try it: "take me through the manual checks in specs/005-asd-ste100-skill/quickstart.md".
+
+**What it produces:** the walkthrough itself, and a written record made as you go. When the steps came from a spec file, each result is noted under its task in that file, and a task is ticked only when all of it is done. When there is no spec file to write to, Claude creates a results file in the project's hidden agent folder (for example `.claude/guided-validation/`) and tells you its full path. A later session can resume from that record. The run ends with a table of results, the detail of each failure, a plain list of what was not verified, and any of Claude's own steps that are still open. Your part counts as done when your steps are answered, even if some of Claude's remain.
+
+**What's inside:**
+
+```
+guided-validation/
+├── SKILL.md                              human/agent split, one step per turn, the step card, asking for results, recording, closing summary
+└── references/
+    ├── opening-artifacts.md              commands that open a file, folder or URL per OS and shell (VS Code, PowerShell, cmd, Git Bash, macOS, Linux)
+    └── example-session.md                a full run with a failure, a skipped step and write-back to tasks.md
+```
+
 ---
 
 ## How skills work
@@ -326,7 +352,7 @@ In Claude Code, ask *"What skills do you have available?"* The installed skills 
 ```sh
 cd agent-skills
 git pull
-cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first ~/.claude/skills/
+cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first guided-validation ~/.claude/skills/
 ```
 
 On Windows, run the same `Copy-Item` command from the quick start.
