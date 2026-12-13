@@ -261,7 +261,16 @@ The skill keeps two results apart:
 - **STE-inspired** text follows practical defaults: short sentences (the usual limits are 20 words for procedures and 25 for descriptions), one instruction per step, active voice, one term per concept, and no idioms. This is what you get when the official materials aren't available.
 - **Verified conformance** needs the ASD-STE100 issue that applies to your work, its dictionary (approved meanings and parts of speech), the rules for technical names and technical verbs, and any approved terminology for your project. A plain-language rewrite, a sentence-length check, or a model's self-check doesn't prove compliance, so Claude never claims compliance from those alone and never invents rule numbers.
 
-The standard and its dictionary are copyrighted and aren't included. Get them through the official site, and give them to Claude (or tell it where they are) when you need a conformance check.
+The standard and its dictionary are copyrighted and aren't included. You can [request a free copy](https://www.asd-ste100.org/STE_downloads.html) through the official site, and give it to Claude (or tell it where it is) when you need a conformance check. This skill is not affiliated with or endorsed by ASD.
+
+**Built-in word list.** The skill includes 223 plain-language suggestions, such as "use" for "utilize" and "turn off" for "power down". They are adapted from the [Microsoft Writing Style Guide](https://github.com/MicrosoftDocs/microsoft-style-guide) by Microsoft and contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and that license also applies to [the list](asd-ste100/references/microsoft-word-list.jsonl). This is a shortened and reworded selection, and Microsoft doesn't endorse it. The suggestions are not STE vocabulary, so Claude reports them as editorial suggestions, never as STE violations.
+
+**Optional dictionary.** If you supply a dictionary, Claude uses it instead of the built-in list and can check words against real entries:
+
+- **A dictionary file** at `~/.asd-ste100/dictionary.jsonl`, in the format described in [dictionary-file.md](asd-ste100/references/dictionary-file.md). `ste_dictionary.py` then finds words that are not approved, words whose status depends on how they are used, and words that aren't listed. The file can hold your own approved terminology. Read the rights section first if you want to make one from ASD-STE100: the standard restricts reproduction, and the official PDF doesn't allow text copying, so there is no PDF import.
+- **The official PDF.** Claude opens the pages for the doubtful words. This is slower, and Claude Code needs [Poppler](https://poppler.freedesktop.org/) to open PDF pages.
+
+Neither proves compliance. Keep dictionary files out of the skill folder, because the `.skill` archive packages everything in it.
 
 **When it runs:** when you ask for STE or ASD-STE100: to write, rewrite, or review technical documentation in Simplified Technical English, or to write a prompt that does. It doesn't apply STE to unrelated writing. To try it: "rewrite this maintenance procedure in Simplified Technical English".
 
@@ -271,10 +280,17 @@ The standard and its dictionary are copyrighted and aren't included. Get them th
 
 ```
 asd-ste100/
-├── SKILL.md                              basis, drafting defaults, prompt template, review and reporting rules
-└── agents/
-    └── openai.yaml                       optional display metadata for OpenAI Codex (Claude ignores it)
+├── SKILL.md                              basis, optional vocabulary check, drafting defaults, prompt template, review and reporting rules
+├── agents/
+│   └── openai.yaml                       optional display metadata for OpenAI Codex (Claude ignores it)
+├── references/
+│   ├── dictionary-file.md                format, location and rights for an optional dictionary file
+│   └── microsoft-word-list.jsonl         built-in plain-language suggestions (CC BY 4.0)
+└── scripts/
+    └── ste_dictionary.py                 looks words up in your dictionary file, or else in the built-in list
 ```
+
+`ste_dictionary.py` needs Python 3.8 or later and uses only the standard library. Its tests use an invented dictionary: run `python -m unittest discover -s tests` from the repo root.
 
 ### explain-scope-first
 
@@ -366,6 +382,7 @@ Delete the skill's folder from `~/.claude/skills/` (or from the project's `.clau
 ## Repository layout
 
 - Each top-level folder holds one skill's source, readable on GitHub.
+- `tests/` holds tests for the skills' scripts. It isn't part of any skill.
 - Each `*.skill` file is the same folder zipped for upload to Claude.ai or Claude Desktop.
 
 If you edit a folder, rebuild its archive so the two stay in sync. Run one of these from the repo root, replacing `design-patterns` with the skill you changed.
