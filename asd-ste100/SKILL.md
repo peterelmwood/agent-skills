@@ -21,16 +21,18 @@ A dictionary is optional. Never stop, report an error, or ask the user to set on
 
 Use the first source that is available, and only for words that matter to the request:
 
-1. **A dictionary file that the user supplied.** It can be at the default location even if the user does not mention it, so if Python is available, run one of these to find out when you rewrite or review text. Put text that is not in a file into a temporary file for `check`.
+1. **A dictionary file that the user supplied.** It can be at the default location, `~/.asd-ste100/dictionary.jsonl`, even if the user does not mention it, so if Python is available, run one of these to find out when you rewrite or review text. Put text that is not in a file into a temporary file for `check`.
 
    ```bash
    python <this-skill-dir>/scripts/ste_dictionary.py check <text-file>
    python <this-skill-dir>/scripts/ste_dictionary.py lookup <word> "<phrase>"
    ```
 
-   Add `--issue <N>` if the user requires a specific issue of the standard, and `--dictionary <path>` if the file is not at the default location. If there is no dictionary file, the script uses the built-in list in item 3 and says so; if item 2 is available, prefer it for approval questions. If the script fails, go to the next source. See `references/dictionary-file.md` for the format, and for the rights to check before anyone makes such a file.
+   Add `--issue <N>` if the user requires a specific issue of the standard, and `--dictionary <path>` if the file is not at the default location. If there is no dictionary file, the script uses the built-in list in item 3 and says so; if item 2 is available, prefer it for approval questions. If the script reports an error, go to the next source. See `references/dictionary-file.md` for the format, and for the rights to check before anyone makes such a file.
+
+   If Python is not available, search the same file as text. Each entry is one line, so search for each doubtful word in double quotation marks, such as `"utilize"`, and ignore case. Count a match only in `word` or `forms`, and read the first line of the file for its source and issue. Continue without comment on the missing Python.
 2. **The official document that the user supplied**, if you can open single pages of it. The dictionary is alphabetical, and its page labels include the letter. Open only the pages for the doubtful words. Do not convert the dictionary to a file, and do not extract text with a tool that ignores the document's copying restrictions.
-3. **The built-in word list.** `references/microsoft-word-list.jsonl` has plain-language suggestions adapted from the Microsoft Writing Style Guide. Use the script to search it; do not read the whole file. These are not STE findings: never use them to call a word approved, not approved, or a violation, and label them as Microsoft plain-language suggestions if you report them. Use a suggestion only if its guidance fits the meaning; many entries are about software. Ignore one that conflicts with ASD-STE100, the user's terminology, or technical precision. A replacement can itself be a word that STE does not approve.
+3. **The built-in word list.** `references/microsoft-word-list.jsonl` has plain-language suggestions adapted from the Microsoft Writing Style Guide. Search it with the script, or as text if Python is not available; do not read the whole file. These are not STE findings: never use them to call a word approved, not approved, or a violation, and label them as Microsoft plain-language suggestions if you report them. Use a suggestion only if its guidance fits the meaning; many entries are about software. Ignore one that conflicts with ASD-STE100, the user's terminology, or technical precision. A replacement can itself be a word that STE does not approve.
 
 Do not use memory as a replacement for the dictionary.
 
