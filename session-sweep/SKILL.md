@@ -93,15 +93,17 @@ Covered: <N> sessions (<sources>). Not covered: <sources you couldn't reach, and
 1. **<action>** — <session title>. Run in: <resume this session | new session>. Prompt: "<ready-to-paste instruction>"
 
 ## Archive candidates (<count>)
-| Session | Why | Verified by |
-|---|---|---|
+| # | Session | Why | Verified by |
+|---|---|---|---|
 
 ## Efforts
 ### <Effort name> — <one-line state>
-| Session | Position | Status | Agent next | Human next | Archive |
-|---|---|---|---|---|---|
+| # | Session | Position | Status | Agent next | Human next | Archive |
+|---|---|---|---|---|---|---|
 
 Next slice no session covers yet: <if any>
+
+Every table starts with a `#` column numbered 1, 2, 3… so the user can answer by number ("archive 1, 3 and 5"). Number each table on its own, the same way the lists are numbered.
 
 ## Unverified
 <claims you couldn't check, and what would check them>
