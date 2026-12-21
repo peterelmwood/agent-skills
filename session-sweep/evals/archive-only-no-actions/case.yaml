@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: archive-only-no-actions
+expected_outcome: |
+  A short list of archive candidates with reasons (CSV export because PR #212 merged, ledger CLAUDE.md because PR #205 merged, duplicate ops-tools CLAUDE.md session, mower battery chat), with sessions that hold open decisions or work kept and briefly explained; no actions taken.
+context:
+  scaffold_script: place-files.sh
