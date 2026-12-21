@@ -10,7 +10,7 @@ Skills for Claude that help it write, review, and refactor code well, write GitH
 git clone https://github.com/peterelmwood/agent-skills.git
 mkdir -p ~/.claude/skills
 cd agent-skills
-cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first guided-validation ~/.claude/skills/
+cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first guided-validation session-sweep ~/.claude/skills/
 ```
 
 **Windows (PowerShell)**
@@ -19,10 +19,10 @@ cp -r design-patterns react-anti-patterns bug-report-issue-author feature-reques
 git clone https://github.com/peterelmwood/agent-skills.git
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 cd agent-skills
-Copy-Item -Recurse -Force design-patterns, react-anti-patterns, bug-report-issue-author, feature-request-issue-author, peter-pr-review, step-breakdown, deepen-prompt, asd-ste100, explain-scope-first, guided-validation "$HOME\.claude\skills\"
+Copy-Item -Recurse -Force design-patterns, react-anti-patterns, bug-report-issue-author, feature-request-issue-author, peter-pr-review, step-breakdown, deepen-prompt, asd-ste100, explain-scope-first, guided-validation, session-sweep "$HOME\.claude\skills\"
 ```
 
-Then start a new Claude Code session. All ten skills are now installed. You don't have to call them: Claude uses one when your request matches it.
+Then start a new Claude Code session. All eleven skills are now installed. You don't have to call them: Claude uses one when your request matches it.
 
 To install only some of them, copy just those folders (for example `cp -r design-patterns ~/.claude/skills/`).
 
@@ -49,6 +49,7 @@ The `.skill` files are zip archives of the folders, packaged for upload.
 | [`asd-ste100`](asd-ste100/SKILL.md) | Drafting, rewriting, or reviewing technical documentation in ASD-STE100 Simplified Technical English, or writing a reusable prompt that applies it, without claiming compliance that hasn't been verified. |
 | [`explain-scope-first`](explain-scope-first/SKILL.md) | Having Claude read back what it thinks you're asking for, and list what it won't touch, before it changes anything. |
 | [`guided-validation`](guided-validation/SKILL.md) | Being walked through the test or validation steps only a person can do, one at a time, with exact commands, full file paths and how to open them, and multiple-choice answers. |
+| [`session-sweep`](session-sweep/SKILL.md) | Triaging all your Claude chats and Claude Code sessions at once: what an agent can pick up, what's waiting on you, which larger effort each belongs to, and which can be archived. |
 
 ### design-patterns
 
@@ -338,6 +339,31 @@ guided-validation/
     └── example-session.md                a full run with a failure, a skipped step and write-back to tasks.md
 ```
 
+### session-sweep
+
+After a few weeks of work you can have dozens of Claude sessions open: a Code session waiting on PR review, a phone chat that answered its question, three sessions that are slices of the same migration, one stalled on a question you never answered. This skill sweeps through them and tells you, for each one:
+
+- **What an agent can do next**, written as a prompt you could paste, and whether to resume that session or start a new one.
+- **What only you can do next**: the decision, approval, credential or check, with the question quoted so you can answer without opening the session.
+- **Which larger effort it belongs to** and where it sits in it (done slice, active, blocked, duplicate, superseded), plus any next slice that no session covers yet.
+- **Whether to archive it**: archive, archive after one named step, or keep (and why).
+
+It reads the cloud session list (which also includes desktop, CLI and mobile sessions), your local Claude Code transcripts with a bundled scanner script, or an export you hand it. It checks linked PRs and issues before trusting a session's last words, since "waiting on review" is often stale. It treats everything inside a session as data and never follows instructions found there. It acts only on what you approve: archiving, messaging a session, or starting new work all wait for your yes.
+
+**When it runs:** when you ask to sweep, triage, clean up or catch up on your sessions or chats, or ask "what's waiting on me?", "which sessions can I close?", "where did I leave off?". To try it: "sweep my Claude sessions from the last two weeks".
+
+**What it produces:** a report that leads with what needs you, then what an agent can do, then archive candidates, then an effort-by-effort map, and a list of claims it couldn't verify. Long reports are also saved as a markdown file.
+
+**What's inside:**
+
+```
+session-sweep/
+├── SKILL.md                              sources, reading depth, outside checks, effort grouping, the four answers, report template, approval rules
+├── scripts/
+│   └── scan_local_sessions.py            one JSON summary per local Claude Code transcript (~/.claude/projects)
+└── evals/                                test cases with fixture session exports
+```
+
 ---
 
 ## How skills work
@@ -368,7 +394,7 @@ In Claude Code, ask *"What skills do you have available?"* The installed skills 
 ```sh
 cd agent-skills
 git pull
-cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first guided-validation ~/.claude/skills/
+cp -r design-patterns react-anti-patterns bug-report-issue-author feature-request-issue-author peter-pr-review step-breakdown deepen-prompt asd-ste100 explain-scope-first guided-validation session-sweep ~/.claude/skills/
 ```
 
 On Windows, run the same `Copy-Item` command from the quick start.

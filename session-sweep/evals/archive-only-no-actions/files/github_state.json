@@ -1,0 +1,42 @@
+{
+ "note": "State of PRs/issues/branches as fetched from GitHub on 2026-12-21.",
+ "acme/ledger": {
+  "pulls": {
+   "212": {
+    "state": "closed",
+    "merged": true,
+    "merged_at": "2026-12-11T16:00:00Z"
+   },
+   "205": {
+    "state": "closed",
+    "merged": true
+   }
+  },
+  "issues": {
+   "200": {
+    "title": "Reporting overhaul: CSV, PDF, scheduled email reports",
+    "state": "open"
+   }
+  },
+  "branches": {
+   "claude/flaky-totals": {
+    "exists": true,
+    "ahead_of_main": 0
+   }
+  }
+ },
+ "acme/ops-tools": {
+  "pulls": {
+   "31": {
+    "state": "open",
+    "merged": false,
+    "mergeable_state": "dirty",
+    "review": "approved"
+   }
+  }
+ },
+ "acme/web": {
+  "pulls": {},
+  "note": "no CLAUDE.md PR or session exists for acme/web"
+ }
+}
